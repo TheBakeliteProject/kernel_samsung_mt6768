@@ -198,16 +198,16 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y \
-            bc bison flex patch pkg-config git curl tar xz-utils zip unzip \
+            build-essential bc bison flex patch pkg-config git curl tar xz-utils zip unzip \
             cpio rsync kmod perl python3 python-is-python3 libssl-dev libelf-dev pahole lld \
-            libncurses-dev zlib1g-dev libyaml-dev lz4 zstd device-tree-compiler adb fastboot make libc6-dev libxml2
+            libncurses-dev zlib1g-dev libyaml-dev lz4 zstd device-tree-compiler adb fastboot libxml2
 
-      - name: Download Toolchain (Neutron Clang 18)
+      - name: Download Toolchain (ZyC Clang 14)
         run: |
           mkdir -p $GITHUB_WORKSPACE/clang
-          curl -Ls https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/05012024/neutron-clang-05012024.tar.zst -o neutron-clang-05012024.tar.zst
-          tar -I zstd -xf neutron-clang-05012024.tar.zst -C $GITHUB_WORKSPACE/clang
-          rm neutron-clang-05012024.tar.zst
+          curl -fLsS https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20261022-release/Clang-14.0.6-20261022.tar.gz -o Clang-14.0.6-20261022.tar.gz
+          tar -xf Clang-14.0.6-20261022.tar.gz -C $GITHUB_WORKSPACE/clang
+          rm Clang-14.0.6-20261022.tar.gz
 
       - name: Restore out cache
         if: ${{ inputs.use_cache }}
@@ -251,20 +251,11 @@ jobs:
           fi
           echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
           export TC=$GITHUB_WORKSPACE/clang
-          export PATH="$TC/bin:$PATH"
-          export ARCH=arm64
-          export LLVM=1
-          export LLVM_IAS=1
-          export CC=$TC/bin/clang
-          export HOSTCC=$TC/bin/clang
-          export HOSTCXX=$TC/bin/clang++
+          export CROSS_COMPILE=$TC/bin/aarch64-linux-gnu-
+          export CROSS_COMPILE_ARM32=$TC/bin/arm-linux-gnueabi-
           export LD=$TC/bin/ld.lld
-          export AR=$TC/bin/llvm-ar
-          export NM=$TC/bin/llvm-nm
-          export OBJCOPY=$TC/bin/llvm-objcopy
-          export OBJDUMP=$TC/bin/llvm-objdump
-          export READELF=$TC/bin/llvm-readelf
-          export STRIP=$TC/bin/llvm-strip
+          export CC=$TC/bin/clang
+          export ARCH=arm64
           export KCFLAGS=" -w -pipe -${{ inputs.opt }}"
           export KCPPFLAGS=" -${{ inputs.opt }}"
           export CONFIG_SECTION_MISMATCH_WARN_ONLY=y
@@ -482,7 +473,7 @@ jobs:
           esac
           echo "GPU driver: $GPU_STR"
           echo "CONFIG_MTK_GPU_VERSION=\"$GPU_STR\"" >> $CFGDIR/compiled_defconfig
-          make -C $(pwd) O=$(pwd)/out LLVM=1 LLVM_IAS=1 CC=clang HOSTCC=clang HOSTCXX=clang++ LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump READELF=llvm-readelf STRIP=llvm-strip -j$(nproc) compiled_defconfig
+          make -C $(pwd) O=$(pwd)/out -j$(nproc) compiled_defconfig
           require_config() {
             if ! grep -Fqx "$1=y" out/.config; then
               echo "Requested kernel feature $1 is unavailable for this configuration"
@@ -559,7 +550,7 @@ jobs:
           if has_feature bt_hci_snoop; then require_config CONFIG_MTK_BT_HCI_TRACE; fi
           if has_feature bt_audio_transport; then require_config CONFIG_MTK_BT_AUDIO_TRANSPORT; fi
           if has_feature wowlan_keepalive; then require_config CONFIG_MTK_WLAN_WOWLAN_KEEPALIVE; fi
-          make -s -C $(pwd) O=$(pwd)/out LLVM=1 LLVM_IAS=1 CC=clang HOSTCC=clang HOSTCXX=clang++ LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump READELF=llvm-readelf STRIP=llvm-strip -j$(nproc)
+          make -s -C $(pwd) O=$(pwd)/out -j$(nproc)
 
       - name: Prepare AnyKernel3
         run: |
@@ -660,7 +651,7 @@ jobs:
           kernel version: 4.14.357
           Bakelite patch version: 1C
 
-          compiler: Neutron Clang 18 -${{ inputs.opt }}
+          compiler: ZyC Clang 14 -${{ inputs.opt }}
           lto: none
           kernelsu integrated: $KSU_STATUS
           droidspaces: $DS_STATUS

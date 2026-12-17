@@ -463,8 +463,6 @@ KBUILD_CFLAGS += -Wno-unused-function
 KBUILD_CFLAGS += -Wno-error=unused-function
 KBUILD_CFLAGS += -Wno-pointer-to-int-cast
 KBUILD_CFLAGS += -Wno-error=pointer-to-int-cast
-KBUILD_CFLAGS += -Wno-int-conversion
-KBUILD_CFLAGS += -Wno-error=int-conversion
 
 KBUILD_CPPFLAGS := -D__KERNEL__
 KBUILD_AFLAGS_KERNEL :=
