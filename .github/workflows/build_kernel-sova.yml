@@ -221,7 +221,11 @@ jobs:
         run: |
           echo "Setting up KernelSU (SovaSU) from branch SovaSU"
           curl -fLSs "https://raw.githubusercontent.com/terebiko/KittiSU/SovaSU/kernel/setup.sh" | bash -s SovaSU
-          echo "CONFIG_KSU=y" > $GITHUB_WORKSPACE/arch/arm64/configs/ksu.config
+          cat <<'EOF' > $GITHUB_WORKSPACE/arch/arm64/configs/ksu.config
+          CONFIG_KSU=y
+          # CONFIG_KSU_TRACEPOINT_HOOK is not set
+          CONFIG_KSU_MANUAL_HOOK=y
+          EOF
 
       - name: Setup WireGuard
         if: ${{ inputs.wireguard }}
@@ -501,6 +505,7 @@ jobs:
           fi
           if [ "${{ inputs.ksu }}" = "true" ]; then
             require_config CONFIG_KSU
+            require_config CONFIG_KSU_MANUAL_HOOK
             if grep -Fqx 'CONFIG_KSU_SUSFS=y' out/.config; then
               echo 'SUSFS inline hook mode must be disabled'
               exit 1
