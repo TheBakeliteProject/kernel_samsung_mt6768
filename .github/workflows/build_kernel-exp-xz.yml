@@ -223,7 +223,12 @@ jobs:
           KSU_REVISION=$(cat .github/kernelsu-revision)
           echo "Setting up KernelSU (idksu) at $KSU_REVISION"
           curl -LSs "https://raw.githubusercontent.com/TelegramAt25/idksu/master/kernel/setup.sh" | bash -s "$KSU_REVISION"
-          echo "CONFIG_KSU=y" > $GITHUB_WORKSPACE/arch/arm64/configs/ksu.config
+          cat <<'EOF' > $GITHUB_WORKSPACE/arch/arm64/configs/ksu.config
+          CONFIG_KSU=y
+          CONFIG_KSU_TAMPER_SYSCALL_TABLE=y
+          # CONFIG_KSU_HACK_ARM64_BRANCH_LINK is not set
+          # CONFIG_KSU_MANUAL_HOOK is not set
+          EOF
 
       - name: Setup WireGuard
         if: ${{ inputs.wireguard }}
@@ -531,6 +536,11 @@ jobs:
           fi
           if [ "${{ inputs.ksu }}" = "true" ]; then
             require_config CONFIG_KSU
+            require_config CONFIG_KSU_TAMPER_SYSCALL_TABLE
+            if grep -Fqx 'CONFIG_KSU_MANUAL_HOOK=y' out/.config; then
+              echo 'Manual KSU hook mode must be disabled for idksu syscall-table hook'
+              exit 1
+            fi
             if grep -Fqx 'CONFIG_KSU_SUSFS=y' out/.config; then
               echo 'SUSFS inline hook mode must be disabled'
               exit 1
