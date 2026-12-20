@@ -498,8 +498,8 @@ jobs:
             *) if [ "${{ inputs.clock }}" != "downclock" ]; then scripts/config --file $CFGDIR/compiled_defconfig --disable CONFIG_BAKELITE_OC_GPU; fi ;;
           esac
           echo '' >> $CFGDIR/compiled_defconfig
-          echo '# CONFIG_ALWAYS_ENFORCE is not set' >> $CFGDIR/compiled_defconfig
-          echo 'CONFIG_ALWAYS_PERMISSIVE=y' >> $CFGDIR/compiled_defconfig
+          echo 'CONFIG_ALWAYS_ENFORCE=y' >> $CFGDIR/compiled_defconfig
+          echo '# CONFIG_ALWAYS_PERMISSIVE is not set' >> $CFGDIR/compiled_defconfig
           case "${{ env.GPU_CHOICE }}" in
             r25p0) GPU_STR='mali bifrost r25p0' ;;
             r49p1) GPU_STR='mali avalon r49p1' ;;
@@ -528,6 +528,7 @@ jobs:
           }
           require_config CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE
           require_config CONFIG_IMG_GZ_DTB
+          require_config CONFIG_ALWAYS_ENFORCE
           if [ "${{ inputs.sched_bore }}" = "true" ]; then
             require_config CONFIG_SCHED_BORE
           elif ! grep -Fqx '# CONFIG_SCHED_BORE is not set' out/.config; then
