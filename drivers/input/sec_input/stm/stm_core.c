@@ -1717,6 +1717,14 @@ static void stm_ts_gesture_event(struct stm_ts_data *ts, u8 *event_buff)
 	} else if (p_gesture_status->stype == STM_TS_GESTURE_CODE_DOUBLE_TAP) {
 		if (p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_AOD) {
 			sec_input_gesture_report(&ts->client->dev, SPONGE_EVENT_TYPE_AOD_DOUBLETAB, x, y);
+			if (ts->plat_data->lowpower_mode & SEC_TS_MODE_SPONGE_DOUBLETAP_TO_WAKEUP) {
+				input_info(true, &ts->client->dev, "%s: AOD double tap wakeup\n", __func__);
+				__pm_wakeup_event(ts->plat_data->sec_ws, 500);
+				input_report_key(ts->plat_data->input_dev, KEY_WAKEUP, 1);
+				input_sync(ts->plat_data->input_dev);
+				input_report_key(ts->plat_data->input_dev, KEY_WAKEUP, 0);
+				input_sync(ts->plat_data->input_dev);
+			}
 		} else if (p_gesture_status->gesture_id == STM_TS_SPONGE_EVENT_GESTURE_ID_DOUBLETAP_TO_WAKEUP) {
 			input_info(true, &ts->client->dev, "%s: AOT\n", __func__);
 			__pm_wakeup_event(ts->plat_data->sec_ws, 500);
