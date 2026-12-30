@@ -304,8 +304,12 @@ int smcdsd_panel_dsi_command_tx(void *drvdata,
 		memcpy(&tx_table.para_list, (unsigned char *)data0 + 1, data1 - 1);
 
 	if (plcd->cmdq) {
-		set_lcm(&tx_table, 1, true, need_lock);
+		ret = set_lcm(&tx_table, 1, true, need_lock);
 	} else {
+		if (!disp_cust_is_dsi_power_on()) {
+			dbg_info("%s: invalid: dsi is power off\n", __func__);
+			return -EIO;
+		}
 		lcm_util.dsi_set_cmdq_V22(NULL, tx_table.cmd, tx_table.count, tx_table.para_list, 1);
 	}
 

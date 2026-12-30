@@ -13,8 +13,9 @@
 #ifndef _DISP_CUST_H_
 #define _DISP_CUST_H_
 
-extern void set_lcm(struct LCM_setting_table_V3 *para_tbl,
+extern int set_lcm(struct LCM_setting_table_V3 *para_tbl,
 			unsigned int size, bool hs, bool need_lock);
+extern bool disp_cust_is_dsi_power_on(void);
 extern int read_lcm(unsigned char cmd, unsigned char *buf,
 		unsigned char buf_size, bool sendhs, bool need_lock,
 		unsigned char offset);

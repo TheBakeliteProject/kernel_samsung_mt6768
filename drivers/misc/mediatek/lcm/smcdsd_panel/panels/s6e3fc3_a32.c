@@ -577,8 +577,12 @@ static int smcdsd_panel_set_wrctrld(struct lcd_info *lcd, u8 force)
 			lcd->mask_delay = 0;
 		}
 
-		DSI_WRITE(bl_reg, ARRAY_SIZE(bl_reg));
-		lcd->current_wrctrld.value = wrctrld.value;
+		ret = smcdsd_dsi_tx_data(lcd, bl_reg, ARRAY_SIZE(bl_reg));
+		if (ret < 0)
+			dev_info(&lcd->ld->dev, "%s: tx_ret(%d) failed to write %02x bl_reg\n",
+				__func__, ret, bl_reg[0]);
+		else
+			lcd->current_wrctrld.value = wrctrld.value;
 	}
 
 	return ret;
@@ -2635,7 +2639,8 @@ static int smcdsd_panel_initalpm(struct platform_device *p, unsigned int on)
 			lcd->state = PANEL_STATE_RESUMED;
 		}
 
-		s6e3fc3_exitalpm(lcd);
+		if (lcd->current_alpm.state)
+			s6e3fc3_exitalpm(lcd);
 
 		smcdsd_panel_set_brightness(lcd, 1);
 	}
