@@ -93,6 +93,11 @@ enum {
 	 * Enable legacy local memory.events.
 	 */
 	CGRP_ROOT_MEMORY_LOCAL_EVENTS = (1 << 5),
+
+	/*
+	 * Enable recursive isolation support for memory.min and memory.low.
+	 */
+	CGRP_ROOT_MEMORY_RECURSIVEPROT = (1 << 6),
 };
 
 /* cftype->flags */
